@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spesial Untukmu ✨</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #1a1a1a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            transition: background 1.5s ease;
+        }
+
+        #storySection { text-align: center; max-width: 85%; z-index: 20; }
+        .story-text { font-size: 1.4rem; font-style: italic; min-height: 80px; margin-bottom: 30px; color: #ffeb3b; line-height: 1.6; }
+        
+        .next-btn {
+            background: #ff4757; color: white; border: none; padding: 15px 35px;
+            border-radius: 30px; font-size: 1.1rem; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4); transition: 0.3s;
+        }
+        .next-btn:hover { transform: scale(1.1); background: #ff6b81; }
+
+        #cakeSection { display: none; text-align: center; cursor: pointer; }
+        .cake {
+            width: 180px; height: 100px; background: #6d4c41; border-radius: 10px 10px 0 0;
+            position: relative; margin: 0 auto; box-shadow: inset 0 -10px 0 #4e342e;
+        }
+        .cake::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 35px;
+            background: #f1c40f; border-radius: 10px 10px 25px 25px;
+        }
+        .candle {
+            width: 12px; height: 45px; margin: 0 auto; position: relative;
+            background: repeating-linear-gradient(45deg, #ff6b6b, #ff6b6b 5px, #fff 5px, #fff 10px);
+            border-radius: 3px;
+        }
+        .flame {
+            width: 16px; height: 26px; background: radial-gradient(#fff, #f39c12);
+            border-radius: 50% 50% 20% 20%; position: absolute; top: -30px; left: -2px;
+            box-shadow: 0 0 20px #f1c40f; animation: flicker 0.1s infinite alternate;
+        }
+        @keyframes flicker { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+        #birthdayCard {
+            display: none; background: white; padding: 40px; border-radius: 30px;
+            text-align: center; color: #333; box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            z-index: 30; max-width: 300px; animation: pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+        .off { display: none; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm" loop>
+        <source src="musik.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sfxTiup">
+        <source src="tiup.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sfxHura">
+        <source src="hore.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="storySection">
+        <div class="story-text" id="textDisplay">Halo kamu... 🌙</div>
+        <button class="next-btn" id="btnLanjut" onclick="nextStory()">Mulai</button>
+    </div>
+
+    <div id="cakeSection">
+        <div class="candle"><div class="flame" id="flame"></div></div>
+        <div class="cake"></div>
+        <h2 style="color: white; margin-top: 25px;">Klik lilin untuk meniupnya...</h2>
+    </div>
+
+    <div id="birthdayCard">
+        <h1 style="font-size: 50px; margin:0;">🎁</h1>
+        <h2 style="color: #ff4757;">Happy Birthday!</h2>
+        <p>Terima kasih sudah berjuang sejauh ini. Kamu luar biasa! ❤️</p>
+        <button onclick="location.reload()" style="background:#2ed573; color:white; border:none; padding:10px 20px; border-radius:20px; cursor:pointer;">Ulangi</button>
+    </div>
+
+    <script>
+        const stories = [
+            "Ada pesan singkat untukmu di hari spesial ini...",
+            "Terima kasih sudah selalu berusaha memberikan yang terbaik.",
+            "Semoga tahun ini membawa banyak tawa dan kebahagiaan.",
+            "Sekarang, siapkan sebuah keinginan di dalam hatimu... 🎂"
+        ];
+
+        let currentStep = 0;
+        const textDisplay = document.getElementById('textDisplay');
+        const btnLanjut = document.getElementById('btnLanjut');
+        
+        // Memanggil Audio
+        const bgm = document.getElementById('bgm');
+        const sfxTiup = document.getElementById('sfxTiup');
+        const sfxHura = document.getElementById('sfxHura');
+
+        function typeWriter(text, i, cb) {
+            if (i < text.length) {
+                textDisplay.innerHTML = text.substring(0, i + 1);
+                setTimeout(() => typeWriter(text, i + 1, cb), 50);
+            } else if (cb) {
+                cb();
+            }
+        }
+
+        function nextStory() {
+            // Memulai musik latar saat klik 'Mulai'
+            if (currentStep === 0) {
+                bgm.volume = 0.4;
+                bgm.play().catch(e => console.log("Audio diblokir browser sebelum ada interaksi."));
+            }
+
+            btnLanjut.style.visibility = 'hidden';
+            if (currentStep < stories.length) {
+                typeWriter(stories[currentStep], 0, () => {
+                    btnLanjut.innerText = "Lanjut";
+                    btnLanjut.style.visibility = 'visible';
+                    currentStep++;
+                });
+            } else {
+                document.getElementById('storySection').style.display = 'none';
+                document.getElementById('cakeSection').style.display = 'block';
+            }
+        }
+
+        document.getElementById('cakeSection').onclick = function() {
+            // Putar suara tiup
+            sfxTiup.play();
+            document.getElementById('flame').classList.add('off');
+
+            setTimeout(() => {
+                alert("Make a wish... 🕯️✨");
+                
+                // Putar suara hura & confetti
+                sfxHura.play();
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+
+                document.getElementById('cakeSection').style.display = 'none';
+                document.getElementById('birthdayCard').style.display = 'block';
+                document.body.style.background = '#fef9e7';
+            }, 600);
+        };
+    </script>
+</body>
+</html>
